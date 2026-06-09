@@ -1,0 +1,9 @@
+# Copy to prod.tfvars -- DO NOT commit to version control
+
+resource_group_name           = "rg-vpn-p2s-prod"
+location                      = "westeurope"
+tenant_id                     = "<azure-ad-tenant-id>"
+flow_log_storage_account_name = "<globally-unique-storage-name>"
+ops_email                     = "ops-team@example.com"
+jumpbox_admin_username        = "azureadmin"
+jumpbox_admin_password        = "<strong-password>"

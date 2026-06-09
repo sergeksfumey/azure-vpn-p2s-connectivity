@@ -1,0 +1,15 @@
+// VPN Gateway P2S Connection Events
+// Data source: AzureDiagnostics (VPN Gateway diagnostic logs)
+// Tracks: tunnel connect/disconnect, P2S connection count, authentication events
+
+AzureDiagnostics
+| where TimeGenerated > ago(24h)
+| where ResourceType == "VIRTUALNETWORKGATEWAYS"
+| where Category in ("P2SDiagnosticLog", "GatewayDiagnosticLog", "TunnelDiagnosticLog")
+| extend
+    EventType    = tostring(column_ifexists("subtype_s", "")),
+    ConnectionId = tostring(column_ifexists("connectionName_s", "")),
+    RemoteIP     = tostring(column_ifexists("remoteIP_s", "")),
+    Status       = tostring(column_ifexists("operationName", ""))
+| project TimeGenerated, EventType, ConnectionId, RemoteIP, Status, Message = message_s
+| order by TimeGenerated desc

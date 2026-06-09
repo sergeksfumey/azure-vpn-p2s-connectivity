@@ -1,0 +1,23 @@
+// VPN Authentication Failure Detection
+// Data source: SigninLogs (Entra ID sign-in logs)
+// Detects: repeated VPN auth failures indicating credential attack attempts
+
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where AppDisplayName == "Azure VPN"
+| where ResultType != "0"  // Non-zero = failure
+| extend
+    FailureReason = tostring(ResultDescription),
+    UserName      = tostring(UserPrincipalName),
+    ClientIP      = tostring(IPAddress),
+    MFAResult     = tostring(AuthenticationDetails)
+| summarize
+    FailureCount    = count(),
+    DistinctUsers   = dcount(UserName),
+    DistinctIPs     = dcount(ClientIP),
+    LatestFailure   = max(TimeGenerated)
+    by FailureReason, bin(TimeGenerated, 1h)
+| order by FailureCount desc
+
+// Alert threshold: > 10 failures in 1 hour from same IP = potential brute-force
+// Investigate: ClientIP, UserName, FailureReason
