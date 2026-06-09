@@ -199,7 +199,7 @@ Full tunnelling justified only when regulatory requirements mandate internet tra
 ---
 
 ## Repository Structure
-
+```
 azure-vpn-p2s-connectivity/
 ├── terraform/
 │   ├── modules/
@@ -222,7 +222,7 @@ azure-vpn-p2s-connectivity/
 │   └── conditional-access-config.md
 └── pipelines/
     └── azure-pipelines.yml
-
+```
 ---
 
 ## Future Evolution
